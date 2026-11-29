@@ -1,3 +1,5 @@
+"use client";
+
 import { useRef, useState, type ChangeEvent, type SubmitEvent } from "react";
 
 import { useUpdateMeMutation } from "../../hooks/use-update-me-mutation";

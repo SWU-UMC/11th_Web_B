@@ -1,4 +1,6 @@
-import { Link } from "@tanstack/react-router";
+"use client";
+
+import Link from "next/link";
 import { FavoriteMovies } from "../../components/movies/favorite-movies";
 import { useMeQuery } from "../../hooks/use-me-query";
 import { useAuthStore } from "../../stores/auth-store";
@@ -24,7 +26,7 @@ export function ProfilePage() {
       <main className="flex w-full flex-1 flex-col gap-7 px-20 py-6 max-[1199px]:px-10 max-[683px]:px-6 max-[463px]:px-4">
         <div className="flex items-center justify-between gap-4">
           <h1 className="m-0 text-[31px] leading-[37px] font-bold tracking-[-1.24px]">내 정보</h1>
-          <Link className="inline-flex h-[42px] shrink-0 items-center justify-center rounded-lg border border-white bg-[#2563eb] px-4 text-sm font-extrabold text-white no-underline" to="/mypage/edit">정보 수정</Link>
+          <Link className="inline-flex h-[42px] shrink-0 items-center justify-center rounded-lg border border-white bg-[#2563eb] px-4 text-sm font-extrabold text-white no-underline" href="/mypage/edit">정보 수정</Link>
         </div>
 
         <section className="flex flex-col gap-4 border-y border-[#e3e6eb] py-3" aria-labelledby="profile-info-title">
