@@ -1,13 +1,14 @@
+"use client";
+
 import { MovieRating } from "../../components/movies/movie-rating";
-import { Link, useParams } from "@tanstack/react-router";
+import Link from "next/link";
 import { HTTPError } from "ky";
 import { useQuery } from "@tanstack/react-query";
 import { movieDetailQueryOptions } from "../../api/movies/query-options";
 import { useFavoriteStatusQuery, useToggleFavorite } from "../../hooks/use-favorites";
 import { getTmdbBackdropUrl, getTmdbPosterUrl } from "../../utils/tmdb-image";
 
-export function MovieDetailPage() {
-  const { movieId } = useParams({ from: "/movies/$movieId" });
+export function MovieDetailPage({ movieId }: { movieId: string }) {
   const id = Number(movieId);
   const isValidId = /^\d+$/.test(movieId) && Number.isSafeInteger(id) && id > 0;
   const { data: movie, error: requestError, isPending, isFetching, refetch } = useQuery({
@@ -55,7 +56,7 @@ export function MovieDetailPage() {
         {isValidId && !isLoading && error === "request" && (
           retryButton
         )}
-        <Link className="text-sm leading-5 font-bold text-[#2563eb]" to="/">
+        <Link className="text-sm leading-5 font-bold text-[#2563eb]" href="/">
           영화 목록으로 돌아가기
         </Link>
       </main>
@@ -96,7 +97,7 @@ export function MovieDetailPage() {
           <div className="relative z-10 flex size-full flex-col justify-between px-20 py-6 max-[1199px]:px-10 max-[683px]:px-6 max-[683px]:py-5 max-[463px]:px-4">
             <Link
               className="flex w-fit items-center gap-1 text-[13px] leading-4 font-bold text-inherit no-underline"
-              to="/"
+              href="/"
             >
               <img className="block size-6 invert" src="/icons/chevron-left.svg" alt="" />
               영화 목록
