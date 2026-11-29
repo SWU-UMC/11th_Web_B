@@ -1,10 +1,19 @@
-import AlertButton from "./components/alert-button";
+import { Suspense } from "react";
+import { MovieListPage } from "../features/movies/movie-list-page";
 
-export default function HomePage() {
+type PageProps = { searchParams: Promise<{ page?: string | string[] }> };
+
+export default function HomePage({ searchParams }: PageProps) {
   return (
-    <div>
-      <h1>This is Home Page.</h1>
-      <AlertButton />
-    </div>
+    <Suspense fallback={<p role="status">영화 목록을 불러오는 중이에요.</p>}>
+      <MovieListScreen searchParams={searchParams} />
+    </Suspense>
   );
+}
+
+async function MovieListScreen({ searchParams }: PageProps) {
+  const { page } = await searchParams;
+  const parsedPage = typeof page === "string" && /^\d+$/.test(page) ? Number(page) : 1;
+
+  return <MovieListPage page={Number.isSafeInteger(parsedPage) && parsedPage > 0 ? parsedPage : 1} />;
 }

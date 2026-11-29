@@ -1,5 +1,8 @@
+"use client";
+
 import { useQuery } from "@tanstack/react-query";
-import { Link, useNavigate, useSearch } from "@tanstack/react-router";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useState, type SubmitEvent } from "react";
 import { toMovieCardMovie } from "../../api/movies/adapters";
 import { movieSearchQueryOptions } from "../../api/movies/query-options";
@@ -21,17 +24,24 @@ function readSearchCardView(): SearchCardView {
   }
 }
 
-export function SearchPage() {
-  const { query } = useSearch({ from: "/search" });
-  const navigate = useNavigate({ from: "/search" });
+export function SearchPage({ query }: { query?: string }) {
+  const router = useRouter();
   const [searchInput, setSearchInput] = useState(query ?? "");
-  const [cardView, setCardView] = useState<SearchCardView>(readSearchCardView);
+  const [cardView, setCardView] = useState<SearchCardView>("default");
   const favoritesQuery = useFavoritesQuery();
   const { toggleFavorite, isPending: isFavoritePending } = useToggleFavorite();
   const normalizedQuery = query?.trim() ?? "";
   const { data, isLoading, isError, isFetching, refetch } = useQuery(
     movieSearchQueryOptions(normalizedQuery),
   );
+
+  useEffect(() => {
+    let isCurrent = true;
+    queueMicrotask(() => {
+      if (isCurrent) setCardView(readSearchCardView());
+    });
+    return () => { isCurrent = false; };
+  }, []);
 
   useEffect(() => {
     let isCurrent = true;
@@ -60,10 +70,8 @@ export function SearchPage() {
   function updateSearch(queryValue: string) {
     const trimmedQuery = queryValue.trim();
 
-    void navigate({
-      to: "/search",
-      search: trimmedQuery ? { query: trimmedQuery } : {},
-    });
+    const search = new URLSearchParams({ query: trimmedQuery });
+    router.push(trimmedQuery ? `/search?${search}` : "/search");
   }
 
   function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
@@ -240,8 +248,7 @@ export function SearchPage() {
                       </p>
                       <Link
                         className="mt-auto flex items-center gap-1 text-xs leading-[14px] font-extrabold text-[#2563eb] no-underline"
-                        to="/movies/$movieId"
-                        params={{ movieId: String(movie.id) }}
+                        href={`/movies/${movie.id}`}
                       >
                         상세 보기
                         <img

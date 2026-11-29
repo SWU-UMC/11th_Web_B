@@ -1,4 +1,4 @@
-import { Link } from "@tanstack/react-router";
+import Link from "next/link";
 import { useFavoritesQuery, useToggleFavorite } from "../../hooks/use-favorites";
 import type { MovieCardMovie } from "../../types/movie-card";
 import { cn } from "../../utils/cn";
@@ -17,8 +17,7 @@ export default function MovieCard({ movie }: MovieCardProps) {
       <div className="relative h-[274px] w-full flex-[0_0_274px] overflow-hidden rounded-[10px] bg-[#f6f7f9] max-[1199px]:h-auto max-[1199px]:flex-none max-[1199px]:aspect-[121/137]">
         <Link
           className="block h-full w-full"
-          to="/movies/$movieId"
-          params={{ movieId: String(movie.id) }}
+          href={`/movies/${movie.id}`}
         >
           {movie.posterUrl ? (
             <img
@@ -57,8 +56,7 @@ export default function MovieCard({ movie }: MovieCardProps) {
         <h2 className="m-0 overflow-hidden text-ellipsis whitespace-nowrap text-[14px] leading-[17px] font-extrabold text-[#17191e]">
           <Link
             className="block text-inherit no-underline"
-            to="/movies/$movieId"
-            params={{ movieId: String(movie.id) }}
+            href={`/movies/${movie.id}`}
           >
             {movie.title}
           </Link>

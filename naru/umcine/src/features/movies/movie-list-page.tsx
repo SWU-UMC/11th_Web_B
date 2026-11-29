@@ -1,13 +1,14 @@
-import { useNavigate, useSearch } from "@tanstack/react-router";
+"use client";
+
+import { useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { toMovieCardMovie } from "../../api/movies/adapters";
 import { movieListQueryOptions } from "../../api/movies/query-options";
 import MovieGrid from "../../components/movies/movie-grid";
 import Pagination from "../../components/movies/pagination";
 
-export function MovieListPage() {
-  const { page } = useSearch({ from: "/" });
-  const navigate = useNavigate({ from: "/" });
+export function MovieListPage({ page }: { page: number }) {
+  const router = useRouter();
   const { data, isPending, isError, isFetching, refetch } = useQuery(
     movieListQueryOptions(page),
   );
@@ -56,7 +57,7 @@ export function MovieListPage() {
             currentPage={page}
             totalPages={totalPages}
             onPageChange={(nextPage) => {
-              void navigate({ to: "/", search: { page: nextPage } });
+              router.push(`/?page=${nextPage}`);
             }}
           />
         )}

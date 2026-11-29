@@ -1,4 +1,5 @@
 import ky from "ky";
-import { env } from "../config/env";
 
-export const apiClient = ky.create({ baseUrl: env.apiBaseUrl });
+export const apiClient = ky.create({
+  baseUrl: process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:3000/",
+});
