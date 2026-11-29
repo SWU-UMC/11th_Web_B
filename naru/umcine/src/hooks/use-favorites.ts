@@ -1,5 +1,6 @@
 import { useIsMutating, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
+import { useAuthReady } from "../app/providers";
 import { addFavorite, deleteFavorite, getFavorites, getFavoriteStatus } from "../api/favorites";
 import { useAuthStore } from "../stores/auth-store";
 
@@ -24,11 +25,13 @@ export function useFavoriteStatusQuery(movieId: number) {
 }
 
 export function useToggleFavorite() {
+  const authReady = useAuthReady();
   const accessToken = useAuthStore((state) => state.accessToken);
   const queryClient = useQueryClient();
   const router = useRouter();
   const mutationKey = ["favorites", accessToken];
-  const isPending = useIsMutating({ mutationKey }) > 0;
+  const activeMutations = useIsMutating({ mutationKey });
+  const isPending = !authReady || activeMutations > 0;
   const mutation = useMutation({
     mutationKey,
     mutationFn: async ({ movieId, isFavorite }: { movieId: number; isFavorite: boolean }) => {
@@ -47,6 +50,7 @@ export function useToggleFavorite() {
   });
 
   const toggleFavorite = (movieId: number, isFavorite: boolean) => {
+    if (!authReady) return;
     if (!accessToken) {
       router.push("/login");
       return;
