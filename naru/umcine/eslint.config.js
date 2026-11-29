@@ -1,28 +1,14 @@
-import nextVitals from "eslint-config-next/core-web-vitals"
-import js from '@eslint/js'
-import globals from 'globals'
-import reactHooks from 'eslint-plugin-react-hooks'
-import reactRefresh from 'eslint-plugin-react-refresh'
-import tseslint from 'typescript-eslint'
-import { defineConfig, globalIgnores } from 'eslint/config'
+import js from "@eslint/js";
+import nextVitals from "eslint-config-next/core-web-vitals";
+import { defineConfig, globalIgnores } from "eslint/config";
+import tseslint from "typescript-eslint";
 
 export default defineConfig([
-  globalIgnores(['dist', '.next', 'next-env.d.ts']),
+  globalIgnores(["dist", ".next", "next-env.d.ts"]),
+  ...nextVitals,
   {
-    files: ['**/*.{ts,tsx}'],
-    ignores: ['src/app/**'],
-    extends: [
-      js.configs.recommended,
-      tseslint.configs.recommended,
-      reactHooks.configs.flat.recommended,
-      reactRefresh.configs.vite,
-    ],
-    languageOptions: {
-      globals: globals.browser,
-    },
+    files: ["**/*.{ts,tsx}"],
+    extends: [js.configs.recommended, tseslint.configs.recommended],
+    rules: { "@next/next/no-img-element": "off" },
   },
-  ...nextVitals.map((config) => ({
-    ...config,
-    files: ['src/app/**/*.{ts,tsx}'],
-  })),
-])
+]);

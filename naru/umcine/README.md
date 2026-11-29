@@ -1,75 +1,25 @@
-# React + TypeScript + Vite
+# UMCine
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Next.js App Router 기반 영화 탐색 앱입니다.
 
-Currently, two official plugins are available:
+## 로컬 실행
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Node.js 24와 pnpm을 사용합니다.
 
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```sh
+pnpm install
+pnpm dev
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+앱은 `http://localhost:3001`에서 실행합니다. 회원 API는 기본적으로 `http://localhost:3000/`에 요청합니다. 다른 주소를 쓰면 `NEXT_PUBLIC_API_BASE_URL`을 설정하고, 백엔드 CORS 설정에서 앱의 출처를 허용합니다.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+`.env.local`에 `TMDB_API_BASE_URL`과 `TMDB_ACCESS_TOKEN`을 설정합니다. 기존 `VITE_TMDB_API_BASE_URL`과 `VITE_TMDB_ACCESS_TOKEN`도 서버에서 읽을 수 있습니다. 이전에 `VITE_API_BASE_URL`로 기본값 이외의 회원 API 주소를 사용했다면 `NEXT_PUBLIC_API_BASE_URL`로 옮깁니다.
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+## 검증
 
+```sh
+pnpm lint
+pnpm test
+pnpm build
+pnpm start
 ```
