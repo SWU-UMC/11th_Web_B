@@ -1,5 +1,5 @@
 import { createFileRoute, type SearchSchemaInput } from "@tanstack/react-router";
-import { MovieListPage } from "../pages/movies/movie-list-page";
+import { MovieListPage } from "../features/movies/movie-list-page";
 
 export const Route = createFileRoute("/")({
   validateSearch: (search: { page?: unknown } & SearchSchemaInput): { page: number } => {
