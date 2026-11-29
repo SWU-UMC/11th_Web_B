@@ -1,17 +1,26 @@
 import assert from "node:assert/strict";
+import { registerHooks } from "node:module";
+import { extname } from "node:path";
 import { test } from "node:test";
-import { createServer } from "vite";
+const sourceUrl = new URL("../src/", import.meta.url).href;
+
+// Resolve the extensionless TypeScript imports used by the app without a bundler.
+const moduleHooks = registerHooks({
+  resolve(specifier, context, nextResolve) {
+    if (context.parentURL?.startsWith(sourceUrl) && specifier.startsWith(".") && !extname(specifier)) {
+      return nextResolve(`${specifier}.ts`, context);
+    }
+    return nextResolve(specifier, context);
+  },
+});
 
 test("평점 API의 페이지 조회, 저장·수정·삭제 및 토큰 회원 ID", async () => {
-  const server = await createServer({ server: { middlewareMode: true, hmr: false } });
   const originalFetch = globalThis.fetch;
-  const originalStorage = globalThis.localStorage;
-  globalThis.localStorage = { getItem: () => null, setItem() {}, removeItem() {} };
   let handler;
   globalThis.fetch = async (request) => handler(request);
   try {
-    const api = await server.ssrLoadModule("/src/api/ratings.ts");
-    const { getTokenMemberId } = await server.ssrLoadModule("/src/utils/token-member-id.ts");
+    const api = await import("../src/api/ratings.ts");
+    const { getTokenMemberId } = await import("../src/utils/token-member-id.ts");
     const token = (sub) => `header.${Buffer.from(JSON.stringify({ sub })).toString("base64url")}.signature`;
     assert.equal(getTokenMemberId(token("42")), 42);
     for (const invalid of ["broken", token("0"), token("-1"), token("1x"), token("9007199254740992")]) {
@@ -50,8 +59,6 @@ test("평점 API의 페이지 조회, 저장·수정·삭제 및 토큰 회원 I
     await assert.rejects(api.createRating(550, input));
   } finally {
     globalThis.fetch = originalFetch;
-    if (originalStorage === undefined) delete globalThis.localStorage;
-    else globalThis.localStorage = originalStorage;
-    await server.close();
+    moduleHooks.deregister();
   }
 });

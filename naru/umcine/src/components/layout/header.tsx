@@ -1,4 +1,7 @@
-import { Link, useRouterState } from "@tanstack/react-router";
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useMeQuery } from "../../hooks/use-me-query";
 import { useAuthStore } from "../../stores/auth-store";
 import { cn } from "../../utils/cn";
@@ -9,9 +12,7 @@ const navigationLinkClass =
 export default function Header() {
   const accessToken = useAuthStore((state) => state.accessToken);
   const meQuery = useMeQuery();
-  const pathname = useRouterState({
-    select: (state) => state.location.pathname,
-  });
+  const pathname = usePathname();
   const isMoviesActive = pathname === "/" || pathname.startsWith("/movies/");
   const isSearchActive = pathname === "/search";
   const isProfileActive = pathname === "/mypage" || pathname.startsWith("/mypage/");
@@ -38,7 +39,7 @@ export default function Header() {
                 ? "text-[#17191e] underline [text-underline-position:from-font]"
                 : "text-[#606774]",
             )}
-            to="/"
+            href="/"
             aria-current={isMoviesActive ? "page" : undefined}
           >
             영화
@@ -50,7 +51,7 @@ export default function Header() {
                 ? "text-[#17191e] underline [text-underline-position:from-font]"
                 : "text-[#606774]",
             )}
-            to="/search"
+            href="/search"
             aria-current={isSearchActive ? "page" : undefined}
           >
             검색
@@ -59,7 +60,7 @@ export default function Header() {
             className={cn(navigationLinkClass, isProfileActive
               ? "text-[#17191e] underline [text-underline-position:from-font]"
               : "text-[#606774]")}
-            to="/mypage"
+            href="/mypage"
             aria-current={isProfileActive ? "page" : undefined}
           >내 정보</Link>
         </nav>
@@ -67,14 +68,14 @@ export default function Header() {
       <div className="flex items-center gap-2.5 max-[463px]:gap-2">
         <Link
           className="grid size-[42px] cursor-pointer place-items-center rounded-lg border border-[#e3e6eb] bg-white p-0"
-          to="/search"
+          href="/search"
           aria-label="영화 검색"
         >
           <img className="block size-6" src="/icons/search.svg" alt="" />
         </Link>
         {!accessToken ? <Link
           className="inline-flex h-[42px] w-[71px] cursor-pointer items-center justify-center rounded-lg border! border-solid! border-white! bg-[#2563eb] px-4 py-0 text-[14px] leading-[17px] font-extrabold whitespace-nowrap text-white no-underline"
-          to="/login"
+          href="/login"
         >
           로그인
         </Link> : meQuery.isLoading ? (
@@ -82,7 +83,7 @@ export default function Header() {
         ) : (
           <Link
             className="inline-flex h-[42px] cursor-pointer items-center justify-center rounded-lg bg-[#2563eb] px-4 text-sm font-extrabold whitespace-nowrap text-white no-underline"
-            to="/mypage"
+            href="/mypage"
           >
             마이페이지
           </Link>

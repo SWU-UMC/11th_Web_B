@@ -1,11 +1,13 @@
 import { useState, type SubmitEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
+import Link from "next/link";
+import { useAuthReady } from "../../app/providers";
 import { createRating, deleteRating, getMovieRating, updateRating, type Rating, type RatingInput } from "../../api/ratings";
 import { useAuthStore } from "../../stores/auth-store";
 import { getTokenMemberId } from "../../utils/token-member-id";
 
 export function MovieRating({ movieId }: { movieId: number }) {
+  const authReady = useAuthReady();
   const accessToken = useAuthStore((state) => state.accessToken);
   const memberId = accessToken ? getTokenMemberId(accessToken) : null;
   const query = useQuery({
@@ -15,7 +17,8 @@ export function MovieRating({ movieId }: { movieId: number }) {
     retry: false,
   });
 
-  if (!accessToken) return <p>평점을 남기려면 <Link to="/login">로그인</Link>해 주세요.</p>;
+  if (!authReady) return <p role="status">로그인 상태를 확인하는 중이에요.</p>;
+  if (!accessToken) return <p>평점을 남기려면 <Link href="/login">로그인</Link>해 주세요.</p>;
   if (memberId === null) return <p role="alert">로그인 정보를 확인할 수 없어요. 다시 로그인해 주세요.</p>;
   if (query.isError) return <div><p role="alert">내 평점을 불러오지 못했어요.</p><button type="button" disabled={query.isFetching} onClick={() => void query.refetch()}>다시 시도</button></div>;
   if (query.data === undefined) return <p role="status">내 평점을 불러오는 중이에요.</p>;

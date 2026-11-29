@@ -14,7 +14,8 @@ export const useAuthStore = create<AuthStore>()(
     }),
     {
       name: "umcine-auth-store",
-      storage: createJSONStorage(() => localStorage),
+      skipHydration: true,
+      storage: typeof window === "undefined" ? undefined : createJSONStorage(() => window.localStorage),
       partialize: (state) => ({ accessToken: state.accessToken }),
     },
   ),

@@ -1,0 +1,200 @@
+"use client";
+
+import { MovieRating } from "../../components/movies/movie-rating";
+import Link from "next/link";
+import { HTTPError } from "ky";
+import { useQuery } from "@tanstack/react-query";
+import { movieDetailQueryOptions } from "../../api/movies/query-options";
+import { useFavoriteStatusQuery, useToggleFavorite } from "../../hooks/use-favorites";
+import { getTmdbBackdropUrl, getTmdbPosterUrl } from "../../utils/tmdb-image";
+
+export function MovieDetailPage({ movieId }: { movieId: string }) {
+  const id = Number(movieId);
+  const isValidId = /^\d+$/.test(movieId) && Number.isSafeInteger(id) && id > 0;
+  const { data: movie, error: requestError, isPending, isFetching, refetch } = useQuery({
+    ...movieDetailQueryOptions(id),
+    enabled: isValidId,
+  });
+  const isLoading = isValidId && !movie && (isPending || (Boolean(requestError) && isFetching));
+  const error = requestError
+    ? requestError instanceof HTTPError && requestError.response.status === 404
+      ? "not-found"
+      : "request"
+    : null;
+  const favoriteQuery = useFavoriteStatusQuery(id);
+  const { toggleFavorite, isPending: isFavoritePending } = useToggleFavorite();
+  const isBookmarked = favoriteQuery.data?.isFavorite ?? false;
+  const requestErrorMessage = "영화 정보를 불러오지 못했어요.";
+  const retryButton = (
+    <button
+      className="cursor-pointer rounded-lg bg-[#17191e] px-4 py-2 text-sm font-bold text-white"
+      type="button"
+      disabled={isFetching}
+      aria-busy={isFetching}
+      onClick={() => {
+        void refetch();
+      }}
+    >
+      {isFetching ? "다시 시도 중…" : "다시 시도"}
+    </button>
+  );
+
+  if (!isValidId || error === "not-found" || !movie) {
+    return (
+      <main className="grid w-full flex-1 content-center justify-items-center gap-4 px-6 py-20">
+        <p className="m-0 text-2xl leading-8 font-bold text-[#17191e]">
+          <span role={isLoading ? "status" : "alert"}>
+            {!isValidId
+              ? "잘못된 영화 ID예요. 양의 정수를 입력해 주세요."
+              : isLoading
+                ? "영화 정보를 불러오는 중이에요."
+                : error === "not-found"
+                  ? "존재하지 않는 영화예요."
+                  : requestErrorMessage}
+          </span>
+        </p>
+        {isValidId && !isLoading && error === "request" && (
+          retryButton
+        )}
+        <Link className="text-sm leading-5 font-bold text-[#2563eb]" href="/">
+          영화 목록으로 돌아가기
+        </Link>
+      </main>
+    );
+  }
+
+  const posterUrl = getTmdbPosterUrl(movie.poster_path);
+  const backdropUrl = getTmdbBackdropUrl(movie.backdrop_path);
+
+  return (
+    <>
+      <main className="w-full flex-[1_0_auto]">
+        {error === "request" && (
+          <div className="flex w-full flex-col items-center gap-4 px-6 py-6">
+            <p className="m-0 text-[#606774]" role="alert">
+              {requestErrorMessage}
+            </p>
+            {retryButton}
+          </div>
+        )}
+        <section className="relative h-[360px] w-full overflow-hidden bg-[#17191e] text-white max-[683px]:h-80 max-[463px]:h-[300px]">
+          {backdropUrl ? (
+            <img
+              className="absolute inset-0 block size-full object-cover object-center"
+              src={backdropUrl}
+              alt=""
+              aria-hidden="true"
+            />
+          ) : (
+            <span className="absolute top-6 right-6 text-sm text-white/60">
+              배경 이미지 없음
+            </span>
+          )}
+          <div
+            className="absolute inset-0 bg-[linear-gradient(90deg,rgba(10,12,16,0.76)_0%,rgba(10,12,16,0.5)_42%,rgba(10,12,16,0.1)_76%)]"
+            aria-hidden="true"
+          />
+          <div className="relative z-10 flex size-full flex-col justify-between px-20 py-6 max-[1199px]:px-10 max-[683px]:px-6 max-[683px]:py-5 max-[463px]:px-4">
+            <Link
+              className="flex w-fit items-center gap-1 text-[13px] leading-4 font-bold text-inherit no-underline"
+              href="/"
+            >
+              <img className="block size-6 invert" src="/icons/chevron-left.svg" alt="" />
+              영화 목록
+            </Link>
+
+            <div className="flex w-full max-w-[800px] flex-col gap-2">
+              <h1 className="m-0 line-clamp-3 break-words text-[46px] leading-[49.68px] font-bold tracking-[-2.3px] max-[683px]:text-4xl max-[683px]:leading-[42px] max-[683px]:tracking-[-1.2px] max-[463px]:text-[30px] max-[463px]:leading-9 max-[463px]:tracking-[-0.8px]">
+                {movie.title}
+              </h1>
+              <p className="m-0 break-words text-sm leading-[17px] font-normal">
+                {movie.original_title}
+              </p>
+              <div className="flex flex-wrap items-center gap-2 text-[13px] leading-4 font-bold">
+                <span>{movie.release_date || "개봉일 미정"}</span>
+                <span>
+                  {movie.genres.map((genre) => genre.name).join(" · ") || "장르 정보 없음"}
+                </span>
+                <span>
+                  {movie.runtime && movie.runtime > 0
+                    ? `${movie.runtime}분`
+                    : "상영 시간 정보 없음"}
+                </span>
+                <span>
+                  {movie.vote_count > 0
+                    ? `평점 ${movie.vote_average.toFixed(1)} / 10`
+                    : "평점 없음"}
+                </span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="flex w-full items-start gap-8 px-20 pt-6 pb-40 max-[1199px]:flex-wrap max-[1199px]:px-10 max-[1199px]:pb-[120px] max-[683px]:gap-6 max-[683px]:px-6 max-[683px]:pb-24 max-[463px]:flex-col max-[463px]:px-4 max-[463px]:pb-20">
+          <div
+            className="block h-[286px] w-[200px] flex-[0_0_200px] overflow-hidden rounded-[10px] bg-[#f6f7f9] shadow-[0_12px_30px_rgba(12,15,20,0.12)] max-[683px]:h-[229px] max-[683px]:w-40 max-[683px]:basis-40 max-[463px]:h-[286px] max-[463px]:w-[200px] max-[463px]:basis-auto max-[463px]:self-center"
+          >
+            {posterUrl ? (
+              <img
+                className="block size-full object-cover"
+                src={posterUrl}
+                alt={`${movie.title} 포스터`}
+              />
+            ) : (
+              <span className="flex size-full items-center justify-center text-sm text-[#606774]">
+                이미지 없음
+              </span>
+            )}
+          </div>
+          <div className="flex min-w-0 flex-1 flex-col gap-3">
+            <h2 className="m-0 text-[21px] leading-[26px] font-bold tracking-[-0.63px] text-[#17191e]">
+              {movie.tagline || "줄거리"}
+            </h2>
+            <p className="m-0 text-sm leading-6 font-normal text-[#606774]">
+              {movie.overview || "줄거리 정보가 없어요."}
+            </p>
+            {favoriteQuery.isError && <p role="alert">즐겨찾기를 불러오지 못했어요. <button type="button" disabled={favoriteQuery.isFetching} onClick={() => void favoriteQuery.refetch()}>다시 시도</button></p>}
+            <button
+              className="inline-flex h-[42px] w-fit cursor-pointer items-center justify-center gap-2 rounded-lg border! border-solid! border-white! bg-[#2563eb] px-4 text-[14px]! leading-[17px]! font-extrabold! whitespace-nowrap text-white"
+              type="button"
+              aria-label={`${movie.title} ${isBookmarked ? "북마크 해제" : "북마크 추가"}`}
+              aria-pressed={isBookmarked}
+              disabled={isFavoritePending || favoriteQuery.isLoading || favoriteQuery.isError}
+              onClick={() => toggleFavorite(movie.id, isBookmarked)}
+            >
+              <img
+                className="block size-4 invert"
+                src={isBookmarked ? "/icons/bookmark.svg" : "/icons/bookmark-outline.svg"}
+                alt=""
+              />
+              즐겨찾기
+            </button>
+          </div>
+
+          <aside className="flex w-[360px] flex-[0_0_360px] flex-col items-start gap-2 border-l border-[#e3e6eb] pt-0 pr-0 pb-[41px] pl-[30px] max-[1199px]:w-full max-[1199px]:basis-full max-[1199px]:border-t max-[1199px]:border-l-0 max-[1199px]:px-0 max-[1199px]:pt-6 max-[1199px]:pb-0">
+            <h2 className="m-0 w-full text-[21px] leading-[26px] font-bold tracking-[-0.63px] text-[#17191e]">
+              내 평점
+            </h2>
+            <MovieRating movieId={movie.id} />
+          </aside>
+        </section>
+      </main>
+
+      <footer className="flex h-[57px] w-full flex-[0_0_auto] items-center justify-end gap-2 border-t border-[#e3e6eb] bg-white px-20 py-4 text-xs leading-[14px] font-normal text-[#606774] max-[1199px]:h-auto max-[1199px]:min-h-[57px] max-[1199px]:px-10 max-[683px]:px-6 max-[463px]:items-start max-[463px]:px-4 max-[463px]:py-3.5">
+        <img className="block size-6" src="/images/logos/tmdb-logo.svg" alt="TMDB" />
+        <p className="m-0 whitespace-nowrap max-[463px]:whitespace-normal">
+          This product uses the TMDB API but is not endorsed or certified by{" "}
+          <a
+            className="text-inherit underline [text-underline-position:from-font]"
+            href="https://www.themoviedb.org/?language=ko"
+            target="_blank"
+            rel="noreferrer"
+          >
+            TMDB
+          </a>
+          .
+        </p>
+      </footer>
+    </>
+  );
+}
